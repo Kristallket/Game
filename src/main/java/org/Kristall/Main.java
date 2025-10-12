@@ -7,6 +7,9 @@ import org.lwjgl.glfw.*;
 import org.lwjgl.opengl.*;
 import org.lwjgl.system.*;
 
+
+import java.awt.*;
+import java.io.FileNotFoundException;
 import java.nio.*;
 import java.util.HashSet;
 import java.util.Set;
@@ -19,8 +22,16 @@ import static org.lwjgl.system.MemoryUtil.*;
 
 public class Main {
 
+    Toolkit toolkit = Toolkit.getDefaultToolkit();
+    Dimension screenSize = toolkit.getScreenSize();
+    private int width = screenSize.width;
+    private int height = screenSize.height;
     // The window handle
     private long window;
+    private int winWidth = 800;
+    private int winHeight = 800;
+    private int posXwin= width-winWidth-30;
+    private int posYwin=height-winHeight-30;
 
     private float posX=0.0f;
     private float posY=0.0f;
@@ -64,13 +75,13 @@ public class Main {
         glfwDefaultWindowHints(); // optional, the current window hints are already the default
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE); // the window will stay hidden after creation
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);// the window will be resizable
+        glfwWindowHint(GLFW_DECORATED,GLFW_FALSE);
 
 
         // Create the window
-        window = glfwCreateWindow(1000, 1000, "Hello World!", NULL, NULL);
+        window = glfwCreateWindow(winWidth, winHeight, "Hello World!", NULL, NULL);
         if ( window == NULL )
             throw new RuntimeException("Failed to create the GLFW window");
-        glfwFocusWindow(window);
 
         GLFW.glfwSetKeyCallback(window, new GLFWKeyCallback() {
             @Override
@@ -121,6 +132,120 @@ public class Main {
         // creates the GLCapabilities instance and makes the OpenGL
         // bindings available for use.
         GL.createCapabilities();
+        glEnable(GL_TEXTURE_2D);
+
+        float[] vertices= new float[]{
+                -1,1,1,
+                -1,-1,1,
+                1,1,1,
+
+                1,1,1,
+                -1,-1,1,
+                1,-1,1,
+
+
+                1,-1,1,
+                1,1,1,
+                1,1,-1,
+
+                1,1,-1,
+                1,-1,1,
+                1,-1,-1,
+
+
+                1,-1,-1,
+                -1,1,-1,
+                1,1,-1,
+
+                1,-1,-1,
+                -1,-1,-1,
+                -1,1,-1,
+
+
+                -1,-1,-1,
+                -1,1,1,
+                -1,1,-1,
+
+                -1,-1,-1,
+                -1,-1,1,
+                -1,1,1,
+
+
+                -1,1,1,
+                1,1,-1,
+                -1,1,-1,
+
+                1,1,-1,
+                -1,1,1,
+                1,1,1,
+
+
+                -1,-1,1,
+                -1,-1,-1,
+                1,-1,-1,
+
+                1,-1,-1,
+                -1,-1,1,
+                1,-1,1
+        };
+
+        float[] texture =new float[]{
+                0,0,
+                0,0.33f,
+                0.33f,0,
+
+                0.33f,0,
+                0,0.33f,
+                0.33f,0.33f,
+
+
+                0.33f,0.66f,
+                0.33f,0.33f,
+                0.66f,0.33f,
+
+                0.66f,0.33f,
+                0.33f,0.66f,
+                0.66f,0.66f,
+
+
+                0f,0.66f,
+                0.33f,0.33f,
+                0f,0.33f,
+
+                0f,0.66f,
+                0.33f,0.66f,
+                0.33f,0.33f,
+
+
+                0.66f,0.66f,
+                1f,0.33f,
+                0.66f,0.33f,
+
+                0.66f,0.66f,
+                1f,0.66f,
+                1f,0.33f,
+
+
+                0.33f,0.33f,
+                0.66f,0.0f,
+                0.33f,0f,
+
+                0.66f,0f,
+                0.33f,0.33f,
+                0.66f,0.33f,
+
+
+                1f,0f,
+                1f,0.33f,
+                0.66f,0.33f,
+
+                0.66f,0.33f,
+                1f,0f,
+                0.66f,0f,
+        };
+        Model test =new Model(vertices,texture);
+        Texture tex=new Texture("./res/Test.png");
+
         float k;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer widthBuffer = stack.mallocInt(1);
@@ -146,53 +271,52 @@ public class Main {
         // Run the rendering loop until the user has attempted to close
         // the window or has pressed the ESCAPE key.
         while ( !glfwWindowShouldClose(window) ) {
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // clear the framebuffer
+            glfwSetWindowPos(window, posXwin,posYwin);
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // clear the framebuffer
 
-            if (pressedKeys.contains(GLFW.GLFW_KEY_W)) {
-                posZ+=0.01f;
+                if (pressedKeys.contains(GLFW.GLFW_KEY_W)) {
+                    posY += 0.01f;
+                }
+                if (pressedKeys.contains(GLFW.GLFW_KEY_A)) {
+                    posX += 0.01f;
+                }
+                if (pressedKeys.contains(GLFW.GLFW_KEY_S)) {
+                    posY -= 0.01f;
+                }
+                if (pressedKeys.contains(GLFW.GLFW_KEY_D)) {
+                    posX -= 0.01f;
+                }
+            if (pressedKeys.contains(GLFW_KEY_SPACE)) {
+                posZ += 0.01f;
             }
-            if (pressedKeys.contains(GLFW.GLFW_KEY_A)) {
-                posX-=0.01f;
+            if (pressedKeys.contains(GLFW_KEY_LEFT_SHIFT)) {
+                posZ -= 0.01f;
             }
-            if (pressedKeys.contains(GLFW.GLFW_KEY_S)) {
-                posZ-=0.01f;
-            }
-            if (pressedKeys.contains(GLFW.GLFW_KEY_D)){
-                posX+=0.01f;
-            }
+                if (pressedKeys.contains(GLFW_KEY_ESCAPE)) {
+                    glfwSetWindowShouldClose(window, true);
+                }
 
 
-            glMatrixMode(GL_PROJECTION);
-            glLoadMatrixf(fb);
-            glMatrixMode(GL_MODELVIEW);
-            glLoadIdentity();
-            glTranslatef(posX,posZ,posY-5);
-            glScalef(0.33f,0.33f,0.33f);
+                glMatrixMode(GL_PROJECTION);
+                glLoadMatrixf(fb);
+                glMatrixMode(GL_MODELVIEW);
+                glLoadIdentity();
+
+                glTranslatef(posX, posZ, posY - 5);
+                glRotatef(angleX,1f,1,0);
+                glScalef(0.33f, 0.33f, 0.33f);
+
+            tex.bind();
+
+            test.render();
 
 
-            glPushMatrix();
-            glBegin(GL_TRIANGLES);
-
-            glColor3f(1f,0f,0f);
-            glVertex3f(-0.5f,0.5f, 0.5f);
-            glVertex3f(-0.5f,-0.5f, 0.5f);
-            glVertex3f(0.5f,0.5f, 0.5f);
-
-            glVertex3f(0.5f,-0.5f, 0.5f);
-            glColor3f(0f,1f,0f);
-            glVertex3f(0.5f,-0.5f, -0.5f);
-            glVertex3f(0.5f,0.5f, 0.5f);
-
-
-
-
-            glEnd();
-            glPopMatrix();
 
             glfwSwapBuffers(window);// swap the color buffers
-            // Poll for window events. The key callback above will only be
-            // invoked during this call.
-            glfwPollEvents();
+                // Poll for window events. The key callback above will only be
+                // invoked during this call.
+                glfwPollEvents();
+
             frames++;
             if (System.nanoTime() - lastTime >= 1_000_000_000) {
                 // Устанавливаем новое значение FPS
@@ -200,8 +324,9 @@ public class Main {
                 // Сбрасываем счетчик кадров и обновляем время
                 frames = 0;
                 lastTime = System.nanoTime();
+                System.out.println(fps);
             }
-            System.out.println(fps);
+angleX+=1;
         }
     }
 

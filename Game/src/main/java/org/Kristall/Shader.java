@@ -68,7 +68,14 @@ if(VSENABLE) {
         }
     }
     
-    public void setUniform(String name, float[] matrix){
+    public void setUniform(String name, float[] vec2){
+        int location = glGetUniformLocation(program,name);
+        if (location!=-1 && vec2.length >= 2){
+            glUniform2f(location, vec2[0], vec2[1]);
+        }
+    }
+    
+    public void setUniformMatrix(String name, float[] matrix){
         int location = glGetUniformLocation(program,name);
         if (location!=-1){
             glUniformMatrix4fv(location, false, matrix);
